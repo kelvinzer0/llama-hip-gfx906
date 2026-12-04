@@ -11,30 +11,28 @@ env:
 jobs:
   build-hip:
     runs-on: ubuntu-latest
-    container:
-      image: rocm/dev-ubuntu-24.04:6.3.1
-      # --device not needed for compile-only (no GPU runtime needed)
-      options: --user root
 
     steps:
-    - name: Install git (ROCm container is minimal)
-      run: apt-get update && apt-get install -y --no-install-recommends git
-
     - uses: actions/checkout@v4
 
-    - name: Install dependencies
+    - name: Install ROCm 6.3
       run: |
+        # Add AMD ROCm repo
+        wget -qO- https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor > /usr/share/keyrings/rocm.gpg
+        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.3.3 noble main" > /etc/apt/sources.list.d/rocm.list
+        echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/amdgpu/6.3.3/ubuntu noble main' > /etc/apt/sources.list.d/amdgpu.list
+        apt-get update -qq
+
+        # Install ROCm HIP + hipBLAS (compiler-only, no GPU runtime needed)
         apt-get install -y --no-install-recommends \
-          build-essential cmake curl \
-          libnuma-dev \
-          libxml2-dev \
-          libcurl4-openssl-dev \
-          pkg-config
-        # Verify ROCm/HIP
-        hipconfig --platform
-        hipconfig --compiler
-        hipconfig --rocmpath
-        # Set env vars for cmake
+          rocm-hip-runtime \
+          rocm-hip-sdk \
+          hipblas-dev \
+          build-essential cmake curl
+
+        # Verify
+        /opt/rocm/bin/hipconfig --platform
+        /opt/rocm/bin/hipconfig --compiler
         echo "ROCM_PATH=/opt/rocm" >> $GITHUB_ENV
         echo "HIP_PATH=/opt/rocm" >> $GITHUB_ENV
 
