@@ -1,0 +1,60 @@
+name: Build HIP gfx906
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  build-hip:
+    runs-on: ubuntu-latest
+    container:
+      image: rocm/dev-ubuntu-24.04:6.3.1
+      options: --device /dev/kfd --device /dev/dri
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install dependencies
+      run: |
+        apt-get update && apt-get install -y --no-install-recommends \
+          build-essential cmake curl \
+          libnuma-dev \
+          libxml2-dev \
+          libcurl4-openssl-dev
+        # Verify ROCm/HIP
+        hipconfig --platform
+        hipconfig --compiler
+
+    - name: Configure CMake
+      run: >
+        cmake -S . -B build
+        -DCMAKE_HIP_COMPILER=/opt/rocm/llvm/bin/clang++
+        -DGGML_HIP=ON
+        -DAMDGPU_TARGETS=gfx906
+        -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
+        -DLLAMA_CURL=OFF
+        -DLLAMA_BUILD_TESTS=OFF
+        -DLLAMA_BUILD_EXAMPLES=OFF
+
+    - name: Build
+      run: |
+        cmake --build build --config ${{ env.BUILD_TYPE }} -j$(nproc) \
+          --target llama-bench llama-server
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: llama-hip-gfx906
+        path: |
+          build/bin/llama-bench
+          build/bin/llama-server
+          build/bin/libggml-hip.so*
+          build/bin/libggml-base.so*
+          build/bin/libggml-cpu.so*
+        retention-days: 7
