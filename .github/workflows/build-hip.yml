@@ -18,13 +18,13 @@ jobs:
     - name: Install ROCm 6.3
       run: |
         # Add AMD ROCm repo
-        wget -qO- https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor > /usr/share/keyrings/rocm.gpg
-        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.3.3 noble main" > /etc/apt/sources.list.d/rocm.list
-        echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/amdgpu/6.3.3/ubuntu noble main' > /etc/apt/sources.list.d/amdgpu.list
-        apt-get update -qq
+        wget -qO- https://repo.radeon.com/rocm/rocm.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/rocm.gpg
+        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.3.3 noble main" | sudo tee /etc/apt/sources.list.d/rocm.list
+        echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/amdgpu/6.3.3/ubuntu noble main' | sudo tee /etc/apt/sources.list.d/amdgpu.list
+        sudo apt-get update -qq
 
         # Install ROCm HIP + hipBLAS (compiler-only, no GPU runtime needed)
-        apt-get install -y --no-install-recommends \
+        sudo apt-get install -y --no-install-recommends \
           rocm-hip-runtime \
           rocm-hip-sdk \
           hipblas-dev \
