@@ -27,7 +27,8 @@ jobs:
         apt-get install -y --no-install-recommends \
           build-essential cmake \
           libnuma-dev \
-          libxml2-dev
+          libxml2-dev \
+          hipblas-dev
         
         # Verify HIP
         /opt/rocm/bin/hipconfig --platform
