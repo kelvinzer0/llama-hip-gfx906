@@ -23,12 +23,13 @@ jobs:
         echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/amdgpu/6.3.3/ubuntu noble main' | sudo tee /etc/apt/sources.list.d/amdgpu.list
         sudo apt-get update -qq
 
-        # Install ROCm HIP + hipBLAS (compiler-only, no GPU runtime needed)
+        # Install minimal HIP build deps (avoid rocm-hip-runtime which conflicts on ubuntu 26.04)
         sudo apt-get install -y --no-install-recommends \
-          rocm-hip-runtime \
-          rocm-hip-sdk \
+          rocm-dev \
           hipblas-dev \
-          build-essential cmake curl
+          build-essential cmake curl \
+          libnuma-dev \
+          pkg-config
 
         # Verify
         /opt/rocm/bin/hipconfig --platform
