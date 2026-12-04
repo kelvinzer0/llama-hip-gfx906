@@ -28,7 +28,8 @@ jobs:
           build-essential cmake \
           libnuma-dev \
           libxml2-dev \
-          hipblas-dev
+          hipblas-dev \
+          rocblas-dev
         
         # Verify HIP
         /opt/rocm/bin/hipconfig --platform
